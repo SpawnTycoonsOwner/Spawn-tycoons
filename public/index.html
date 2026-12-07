@@ -1,0 +1,129 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SPAWN TYCOONS</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#07111f;color:#edf5ff;font:15px system-ui,Arial}
+button,input{font:inherit}
+button{cursor:pointer;border:1px solid #395879;background:#173454;color:white;border-radius:10px;padding:10px 13px;font-weight:700}
+button.gold{background:#f2b947;color:#241706;border:0}
+input{background:#091728;border:1px solid #35506e;border-radius:9px;padding:10px;color:white;width:100%;margin:5px 0 9px}
+header{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid #29415e;position:sticky;top:0;background:#07111fee;z-index:3}
+.logo{font-weight:1000;letter-spacing:2px}
+.logo span{color:#ffd16a}
+.stats{display:flex;gap:8px}
+.pill{background:#132943;border:1px solid #35506e;border-radius:99px;padding:7px 11px;font-weight:800}
+main{max-width:1300px;margin:16px auto;padding:0 14px;display:grid;grid-template-columns:1fr 310px;gap:14px}
+.world{border:1px solid #29415e;border-radius:16px;overflow:hidden;background:#10233a}
+#scene{height:600px;width:100%;display:block;touch-action:none}
+.worldhead{padding:12px 15px;display:flex;justify-content:space-between;border-bottom:1px solid #29415e}
+.side{display:flex;flex-direction:column;gap:10px}
+.panel{padding:14px;border:1px solid #29415e;background:#102139;border-radius:14px}
+.panel h3{margin:0 0 10px;font-size:13px;letter-spacing:1px;color:#bdd0e8}
+.muted{color:#91a8c2;font-size:12px}
+.hidden{display:none!important}
+.row{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #243b56}
+.row:last-child{border:0}
+.rarity{font-size:10px;font-weight:900}
+.UNREAL{color:#ed91ff}
+.LEGENDARY{color:#ffd16a}
+.MYTHIC{color:#ff6b83}
+.NORMAL{color:#6fc8ff}
+.COMMON{color:#b2bfd0}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.actions button{font-size:12px;padding:9px 4px}
+.feed{height:85px;overflow:auto;color:#a9bdd5;font-size:12px;line-height:1.6}
+.admin{border-color:#97732d}
+.admin h3{color:#ffd16a}
+.modal{position:fixed;inset:0;background:#020812dd;display:grid;place-items:center;z-index:10;padding:15px}
+.modalbox{max-width:420px;width:100%;padding:22px;background:#102139;border:1px solid #426184;border-radius:18px}
+.modalbox h1{margin:0 0 5px;font-size:24px}
+.modalbox button{width:100%;margin-top:6px}
+.smallbtn{padding:6px 9px;font-size:12px}
+@media(max-width:850px){main{grid-template-columns:1fr}#scene{height:430px}.side{display:grid;grid-template-columns:1fr 1fr}}
+@media(max-width:560px){header{padding:10px}.logo{font-size:14px}.pill{font-size:11px;padding:6px 8px}.side{display:flex}#scene{height:380px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">SPAWN <span>TYCOONS</span></div>
+<div class="stats">
+<div class="pill">💵 $<b id="cash">0</b></div>
+<div class="pill">🎒 <b id="bagcount">0</b>/12</div>
+<div class="pill">🌐 <b id="code">—</b></div>
+<button id="logout" class="smallbtn">Log out</button>
+</div>
+</header>
+<main>
+<section class="world">
+<div class="worldhead">
+<div><b>THE SPAWN ISLAND</b><div class="muted">WASD / arrows or drag to move · E to collect</div></div>
+<span class="muted" id="players">1 player</span>
+</div>
+<canvas id="scene"></canvas>
+</section>
+<aside class="side">
+<div class="panel">
+<h3>YOUR BASE</h3>
+<b id="baselevel">LEVEL 1</b>
+<p class="muted">Collect items and bring them to your empire.</p>
+<button id="upgrade" class="gold">Upgrade · $250</button>
+</div>
+<div class="panel">
+<h3>BACKPACK</h3>
+<div id="inventory" class="muted">Empty — explore the island!</div>
+<button id="sell" style="width:100%;margin-top:8px">💰 Sell everything</button>
+</div>
+<div class="panel">
+<h3>FRIENDS & SERVERS</h3>
+<button id="create" style="width:100%">Create private server</button>
+<input id="joincode" placeholder="Friend's server code">
+<button id="join" style="width:100%">Join with code</button>
+<div class="muted" id="servermsg">Share your code with friends.</div>
+</div>
+<div class="panel">
+<h3>WORLD</h3>
+<div class="actions">
+<button id="spawn">✨ Spawn item</button>
+<button id="refresh">🔄 Refresh</button>
+</div>
+</div>
+<div class="panel admin hidden" id="adminpanel">
+<h3>👑 OWNER / ADMIN</h3>
+<input id="pin" type="password" placeholder="Admin panel PIN">
+<button id="unlock" style="width:100%">Unlock controls</button>
+<div id="admincontrols" class="hidden">
+<input id="command" placeholder="/givecash username 1000">
+<button id="run" style="width:100%">Run command</button>
+<div class="muted">/givecash user amount · /spawn RARITY · /event · /kick user</div>
+</div>
+</div>
+<div class="panel">
+<h3>LIVE FEED</h3>
+<div id="feed" class="feed">Welcome to Spawn Tycoons!</div>
+</div>
+</aside>
+</main>
+<div class="modal" id="auth">
+<div class="modalbox">
+<h1>SPAWN <span style="color:#ffd16a">TYCOONS</span></h1>
+<p class="muted">Create an account or log in to enter the island.</p>
+<div id="autherror" style="color:#ff8b9b;font-size:12px"></div>
+<input id="username" placeholder="Username" maxlength="20" autocomplete="username">
+<input id="password" placeholder="Password" type="password" autocomplete="current-password">
+<button id="register" class="gold">Create account</button>
+<button id="login">Log in</button>
+<p class="muted">Use a unique password. Never share your password with friends.</p>
+</div>
+</div>
+<script type="importmap">
+{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js"}}
+</script>
+<script src="/socket.io/socket.io.js"></script>
+<script type="module" src="/game.js"></script>
+</body>
+</html>
